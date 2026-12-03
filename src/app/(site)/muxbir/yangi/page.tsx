@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Yangi maqola — Muxbir", robots: { 
 export const dynamic = "force-dynamic";
 
 export default async function NewReporterArticle({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  await requireReporter();
+  const user = await requireReporter();
   const { error } = await searchParams;
   return (
     <div className="container" style={{ maxWidth: 820 }}>
@@ -14,7 +14,7 @@ export default async function NewReporterArticle({ searchParams }: { searchParam
         <div className="eyebrow">Muxbir paneli</div>
         <h1>Yangi maqola</h1>
       </header>
-      <ReporterForm error={error} />
+      <ReporterForm error={error} trusted={user.trusted} />
     </div>
   );
 }

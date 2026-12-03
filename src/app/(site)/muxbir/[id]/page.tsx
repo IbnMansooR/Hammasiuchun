@@ -16,14 +16,15 @@ export default async function EditReporterArticle({ params, searchParams }: { pa
   const a = await db.article.findUnique({ where: { id } });
   // Someone else's article looks exactly like a missing one.
   if (!a || a.authorUserId !== user.id) notFound();
-  if (a.isPublished) redirect(`/blog/${a.slug}`);
+  // A live article is edited by an admin, or by its muxbir when they are trusted.
+  if (a.isPublished && !user.trusted) redirect(`/blog/${a.slug}`);
   return (
     <div className="container" style={{ maxWidth: 820 }}>
       <header className="page-head narrow" style={{ maxWidth: "none" }}>
         <div className="eyebrow">Muxbir paneli</div>
         <h1>Maqolani tahrirlash</h1>
       </header>
-      <ReporterForm draft={{ id: a.id, title: a.title, excerpt: a.excerpt, body: a.body, type: a.type, tags: a.tags, submittedAt: a.submittedAt }} error={error} />
+      <ReporterForm draft={{ id: a.id, title: a.title, excerpt: a.excerpt, body: a.body, type: a.type, tags: a.tags, submittedAt: a.submittedAt, isPublished: a.isPublished }} error={error} trusted={user.trusted} />
     </div>
   );
 }

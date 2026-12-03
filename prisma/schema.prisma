@@ -204,6 +204,8 @@ model User {
   // "user" (everyone) or "reporter" (muxbir: writes articles that an admin approves). Not an admin: the admin
   // panel has its own sign-in and cookie.
   role             String         @default("user")
+  // A trusted muxbir publishes their own articles without waiting for an admin (set from the muxbir magic link).
+  reporterTrusted  Boolean        @default(false)
   telegramId       String?        @unique
   telegramUsername String?
   // Copies of personal messages and news in Telegram. Off until the person turns it on (or presses Start in the bot).
@@ -229,6 +231,8 @@ model MagicLink {
   name      String?
   /// Role the link gives: "user", or "reporter" (the person becomes a muxbir when they use it).
   role      String    @default("user")
+  /// With role "reporter": the muxbir is trusted and may publish on their own.
+  trusted   Boolean   @default(false)
   createdAt DateTime  @default(now())
   expiresAt DateTime
   usedAt    DateTime?

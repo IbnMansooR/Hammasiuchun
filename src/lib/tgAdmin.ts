@@ -61,6 +61,29 @@ export async function notifyAdminsReporterArticle(articleId: number): Promise<vo
   }
 }
 
+/** A trusted muxbir published (or updated) an article on their own: tell the admins, with a link to read it or take it down. Never throws. */
+export async function notifyAdminsReporterPublished(articleId: number, updated: boolean): Promise<void> {
+  try {
+    const state = await getTgState();
+    if (state.admins.length === 0) return;
+    const a = await db.article.findUnique({ where: { id: articleId } });
+    if (!a) return;
+    const html = [
+      `📰 <b>Ishonchli muxbir maqolani ${updated ? "yangiladi" : "chop etdi"}</b>`,
+      "",
+      `<b>${esc(a.title)}</b>`,
+      `Muxbir: ${esc(a.author)} · ${esc(a.type)}`,
+    ].join("\n");
+    const keyboard: Keyboard = [[{ text: "Saytda ochish", url: adminUrl(`/blog/${a.slug}`) }, { text: "Tahrirlash", url: adminUrl(`/admin/articles/${a.id}`) }]];
+    for (const adm of state.admins) {
+      await sendMessage(adm.chatId, html, keyboard);
+      await pause(40);
+    }
+  } catch {
+    /* the admin sees it in the article list anyway */
+  }
+}
+
 /** Sent right after a member submits a work. Never throws. */
 export async function notifyAdminsNewWork(workId: number): Promise<void> {
   try {

@@ -13,6 +13,7 @@ const OK: Record<string, string> = {
   saved: "Qoralama saqlandi.",
   submitted: "Maqola ko‘rib chiqishga yuborildi. Admin tasdiqlaganda sizga xabar keladi.",
   deleted: "Maqola oʻchirildi.",
+  published: "Maqola saytda chop etildi.",
 };
 const STATE = {
   draft: { label: "Qoralama", cls: "badge" },
@@ -33,7 +34,7 @@ export default async function ReporterHome({ searchParams }: { searchParams: Pro
       <header className="page-head narrow" style={{ maxWidth: "none" }}>
         <div className="eyebrow">Muxbir paneli</div>
         <h1>Salom, {reporterName(user)}</h1>
-        <p className="lead">Maqola yozing, saqlang va ko‘rib chiqishga yuboring: admin tasdiqlasa, u saytda chiqadi.</p>
+        <p className="lead">{user.trusted ? "Siz ishonchli muxbirsiz: maqolangizni o‘zingiz chop eta olasiz." : "Maqola yozing, saqlang va ko‘rib chiqishga yuboring: admin tasdiqlasa, u saytda chiqadi."}</p>
       </header>
       {ok && OK[ok] && <div className="alert alert-info" role="status" style={{ marginBottom: 16 }}>{OK[ok]}</div>}
       <p style={{ margin: "0 0 20px" }}><Link href="/muxbir/yangi" className="btn btn-primary">+ Yangi maqola</Link></p>
@@ -54,7 +55,10 @@ export default async function ReporterHome({ searchParams }: { searchParams: Pro
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   {p.isPublished ? (
-                    <Link href={`/blog/${p.slug}`} className="chip">Saytda ochish</Link>
+                    <>
+                      <Link href={`/blog/${p.slug}`} className="chip">Saytda ochish</Link>
+                      {user.trusted && <Link href={`/muxbir/${p.id}`} className="chip">Tahrirlash</Link>}
+                    </>
                   ) : (
                     <>
                       <Link href={`/muxbir/${p.id}`} className="chip">Tahrirlash</Link>

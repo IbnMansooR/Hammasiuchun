@@ -98,7 +98,7 @@ export async function magicLoginAction(fd: FormData) {
   if (created) await recordServerHit("signup", "magic", "/magic");
   // A reporter link makes the person a muxbir (never the other way: an ordinary link does not take the role away).
   const reporter = link.role === "reporter";
-  if (reporter) await db.user.update({ where: { id: user.id }, data: { role: "reporter" } });
+  if (reporter) await db.user.update({ where: { id: user.id }, data: { role: "reporter", ...(link.trusted ? { reporterTrusted: true } : {}) } });
   const blocked = await startUserSession(user.id);
   if (blocked) return go(blockedLoginUrl(blocked));
   return go(reporter ? "/muxbir" : "/account");

@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { USER_COOKIE, USER_SESSION_MAX_AGE, signUserSession, verifyUserToken } from "./userSession";
 
-export type SessionUser = { id: number; email: string | null; phone: string | null; name: string | null; role: string };
+export type SessionUser = { id: number; email: string | null; phone: string | null; name: string | null; role: string; trusted: boolean };
 
 // Same timing-safe-ish trick as admin auth: always run a compare so a missing
 // account doesn't respond faster than a wrong password (username enumeration).
@@ -29,11 +29,11 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!session) return null;
   const user = await db.user.findUnique({
     where: { id: session.uid },
-    select: { id: true, email: true, phone: true, name: true, role: true, blockedAt: true, blockedUntil: true },
+    select: { id: true, email: true, phone: true, name: true, role: true, reporterTrusted: true, blockedAt: true, blockedUntil: true },
   });
   // A block takes effect on the very next request, even for an open session.
   if (!user || activeRestriction(user)) return null;
-  return { id: user.id, email: user.email, phone: user.phone, name: user.name, role: user.role };
+  return { id: user.id, email: user.email, phone: user.phone, name: user.name, role: user.role, trusted: user.role === "reporter" && user.reporterTrusted };
 }
 
 /**

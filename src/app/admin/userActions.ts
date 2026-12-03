@@ -74,9 +74,21 @@ export async function setUserRoleAction(fd: FormData) {
   const id = userId(fd);
   if (!id) redirect("/admin/users");
   const role = str(fd, "role") === "reporter" ? "reporter" : "user";
-  await db.user.update({ where: { id }, data: { role } });
+  // Taking the role away takes the trust with it.
+  await db.user.update({ where: { id }, data: role === "reporter" ? { role } : { role, reporterTrusted: false } });
   revalidatePath("/admin/users");
   redirect(`/admin/users/${id}?ok=${role === "reporter" ? "reporter" : "unreporter"}`);
+}
+
+/** A trusted muxbir publishes their own articles; without trust everything waits for an admin. Only a muxbir can be trusted. */
+export async function setReporterTrustedAction(fd: FormData) {
+  await requireAdmin();
+  const id = userId(fd);
+  if (!id) redirect("/admin/users");
+  const trusted = str(fd, "trusted") === "1";
+  await db.user.updateMany({ where: { id, role: "reporter" }, data: { reporterTrusted: trusted } });
+  revalidatePath("/admin/users");
+  redirect(`/admin/users/${id}?ok=${trusted ? "trusted" : "untrusted"}`);
 }
 
 export async function deleteUserAction(fd: FormData) {

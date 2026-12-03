@@ -5,7 +5,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { activeRestriction } from "@/lib/userAuth";
 import { statusOf, signInMethods, displayName } from "@/lib/userStatus";
 import {
-  restrictUserAction, liftRestrictionAction, deleteUserAction, sendNotificationAction, deleteNotificationBatchAction, setUserRoleAction,
+  restrictUserAction, liftRestrictionAction, deleteUserAction, sendNotificationAction, deleteNotificationBatchAction, setUserRoleAction, setReporterTrustedAction,
 } from "@/app/admin/userActions";
 import Notice from "@/components/admin/Notice";
 import ConfirmButton from "@/components/ConfirmButton";
@@ -20,6 +20,8 @@ const OK: Record<string, string> = {
   lifted: "Cheklov olib tashlandi.",
   reporter: "Foydalanuvchi muxbir boʻldi: u /muxbir sahifasida maqola yoza oladi.",
   unreporter: "Muxbir roli olib tashlandi.",
+  trusted: "Muxbir ishonchli qilindi: endi maqolalarini oʻzi chop eta oladi.",
+  untrusted: "Ishonch olib tashlandi: muxbirning maqolalari yana tasdiqni kutadi.",
 };
 const ERR: Record<string, string> = {
   until: "Cheklov muddati notoʻgʻri — kelajakdagi sana tanlang.",
@@ -85,7 +87,7 @@ export default async function UserPage({
           <dl className="adm-dl">
             <div><dt>Ism</dt><dd>{user.name || <span className="muted">—</span>}</dd></div>
             <div><dt>Email</dt><dd>{user.email || <span className="muted">—</span>}</dd></div>
-            <div><dt>Rol</dt><dd>{user.role === "reporter" ? <span className="tag">Muxbir</span> : <span className="muted">Oddiy foydalanuvchi</span>}</dd></div>
+            <div><dt>Rol</dt><dd>{user.role === "reporter" ? <span className="tag">{user.reporterTrusted ? "Ishonchli muxbir" : "Muxbir"}</span> : <span className="muted">Oddiy foydalanuvchi</span>}</dd></div>
             <div><dt>Telefon</dt><dd>{user.phone ? `+${user.phone}` : <span className="muted">—</span>}</dd></div>
             <div><dt>Kirish usuli</dt><dd><div className="adm-tags">{signInMethods(user).map((m) => <span key={m} className="tag">{m}</span>)}</div></dd></div>
             <div><dt>Oxirgi kirish</dt><dd>{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : <span className="muted">Maʼlumot yoʻq</span>}</dd></div>
@@ -102,6 +104,14 @@ export default async function UserPage({
             <input type="hidden" name="role" value={user.role === "reporter" ? "user" : "reporter"} />
             <SubmitButton className="btn btn-sm" pendingLabel="Saqlanmoqda…">{user.role === "reporter" ? "Muxbirlikdan olish" : "Muxbir qilish"}</SubmitButton>
           </form>
+          {user.role === "reporter" && (
+            <form action={setReporterTrustedAction} style={{ marginTop: 10 }}>
+              <input type="hidden" name="id" value={user.id} />
+              <input type="hidden" name="trusted" value={user.reporterTrusted ? "0" : "1"} />
+              <p className="adm-text">{user.reporterTrusted ? "Ishonchli: maqolasini tasdiqsiz oʻzi chop etadi." : "Maqolalari chop etilishdan oldin sizning tasdiqingizni kutadi."}</p>
+              <SubmitButton className="btn btn-sm" pendingLabel="Saqlanmoqda…">{user.reporterTrusted ? "Ishonchni olib tashlash" : "Ishonchli qilish"}</SubmitButton>
+            </form>
+          )}
         </section>
 
         <section className="adm-card adm-pad">

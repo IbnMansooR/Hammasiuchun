@@ -13,11 +13,11 @@ const hashOf = (token: string) => crypto.createHash("sha256").update(token).dige
 /** A real link secret is 43 base64url characters; anything else is rejected before touching the database. */
 export const looksLikeToken = (t: string) => /^[A-Za-z0-9_-]{43}$/.test(t);
 
-export async function createMagicLink(input: { email: string; name: string | null; days: number; role: MagicRole }): Promise<{ id: number; token: string; expiresAt: Date }> {
+export async function createMagicLink(input: { email: string; name: string | null; days: number; role: MagicRole; trusted: boolean }): Promise<{ id: number; token: string; expiresAt: Date }> {
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + input.days * DAY);
   const row = await db.magicLink.create({
-    data: { tokenHash: hashOf(token), email: input.email, name: input.name, role: input.role, expiresAt },
+    data: { tokenHash: hashOf(token), email: input.email, name: input.name, role: input.role, trusted: input.role === "reporter" && input.trusted, expiresAt },
     select: { id: true },
   });
   return { id: row.id, token, expiresAt };
@@ -32,7 +32,7 @@ export async function peekMagicLink(token: string): Promise<{ email: string } | 
 }
 
 /** Use the link up, atomically: of two simultaneous requests only one gets the person's details back. */
-export async function consumeMagicLink(token: string): Promise<{ id: number; email: string; name: string | null; role: string } | null> {
+export async function consumeMagicLink(token: string): Promise<{ id: number; email: string; name: string | null; role: string; trusted: boolean } | null> {
   if (!looksLikeToken(token)) return null;
   const hash = hashOf(token);
   const won = await db.magicLink.updateMany({
@@ -40,7 +40,7 @@ export async function consumeMagicLink(token: string): Promise<{ id: number; ema
     data: { usedAt: new Date() },
   });
   if (won.count !== 1) return null;
-  return db.magicLink.findUnique({ where: { tokenHash: hash }, select: { id: true, email: true, name: true, role: true } });
+  return db.magicLink.findUnique({ where: { tokenHash: hash }, select: { id: true, email: true, name: true, role: true, trusted: true } });
 }
 
 export function magicUrl(siteUrl: string, token: string): string {
