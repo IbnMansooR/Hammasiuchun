@@ -31,8 +31,8 @@ export async function createMagicLinkAction(_prev: MagicState, fd: FormData): Pr
   if (fd.get("sendMail") === "on") {
     if (!mailEnabled) mail = "off";
     else {
-      const m = magicEmail({ name, url, role, days });
-      mail = (await sendMail(email, m.subject, m.html)) ? "sent" : "failed";
+      const m = magicEmail({ name, url, role, trusted, days });
+      mail = (await sendMail(email, m.subject, m.html, m.text)) ? "sent" : "failed";
     }
   }
   revalidatePath("/admin/users/magic");
