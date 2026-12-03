@@ -509,6 +509,7 @@ export const uz = {
     blockedHelpB: ".",
     errTelegram: "Telegram orqali kirishda xatolik yuz berdi. Qaytadan urinib koʻring.",
     errGoogle: "Google orqali kirishda xatolik yuz berdi. Qaytadan urinib koʻring.",
+    errMagic: "Kirish havolasi eskirgan yoki allaqachon ishlatilgan. Yangi havola soʻrang yoki email va parol bilan kiring.",
     forgot: "Parolni unutdingizmi?",
     noAccount: "Hisobingiz yoʻqmi?",
     register: "Roʻyxatdan oʻtish",

@@ -1,0 +1,38 @@
+"use client";
+import { useActionState } from "react";
+import SubmitButton from "@/components/SubmitButton";
+import CopyField from "@/components/admin/CopyField";
+import Notice from "@/components/admin/Notice";
+import { createMagicLinkAction, type MagicState } from "@/app/admin/magicActions";
+
+export default function MagicLinkForm({ days }: { days: readonly number[] }) {
+  const [state, action] = useActionState<MagicState, FormData>(createMagicLinkAction, null);
+  return (
+    <>
+      {state?.error && <Notice tone="error">{state.error}</Notice>}
+      {state?.ok && state.url && (
+        <Notice>
+          <strong>{state.email}</strong> uchun havola tayyor ({state.days} kun amal qiladi, bir marta ishlaydi). Uni hozir nusxalang: keyin koʻrsatilmaydi.
+          <div style={{ marginTop: 8 }}><CopyField value={state.url} label="Kirish havolasi" /></div>
+        </Notice>
+      )}
+      <form action={action} className="adm-compose">
+        <div className="field">
+          <label htmlFor="m-email">Email</label>
+          <input id="m-email" type="email" name="email" required maxLength={254} autoComplete="off" placeholder="foydalanuvchi@gmail.com" />
+        </div>
+        <div className="field">
+          <label htmlFor="m-name">Ism (ixtiyoriy)</label>
+          <input id="m-name" type="text" name="name" maxLength={80} autoComplete="off" />
+        </div>
+        <div className="field">
+          <label htmlFor="m-days">Havola necha kun amal qiladi</label>
+          <select id="m-days" name="days" defaultValue="7">
+            {days.map((d) => <option key={d} value={d}>{d} kun</option>)}
+          </select>
+        </div>
+        <SubmitButton pendingLabel="Yaratilmoqda…">Havola yaratish</SubmitButton>
+      </form>
+    </>
+  );
+}

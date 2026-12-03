@@ -77,7 +77,10 @@ export default async function UsersPage({
           <h1>Foydalanuvchilar</h1>
           <p className="adm-sub">Roʻyxatdan oʻtganlar, ularning holati va cheklovlari.</p>
         </div>
-        <Link href="/admin/notifications" className="btn btn-sm">Hammaga xabar yuborish</Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link href="/admin/users/magic" className="btn btn-sm">Kirish havolasi yaratish</Link>
+          <Link href="/admin/notifications" className="btn btn-sm">Hammaga xabar yuborish</Link>
+        </div>
       </div>
       {sp.ok === "deleted" && <Notice>Foydalanuvchi oʻchirildi.</Notice>}
 

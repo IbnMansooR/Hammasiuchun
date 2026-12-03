@@ -212,6 +212,24 @@ model User {
   @@index([createdAt])
 }
 
+/// A one-time sign-in link an admin makes for a person (the page at /magic/<secret>). Opening it signs the
+/// person in, creating the account on the first use. Only a hash of the secret is kept, so the link can be
+/// shown once, at creation, and never read back from the database.
+model MagicLink {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  email     String
+  name      String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  /// The account the link signed in (set when used).
+  userId    Int?
+
+  @@index([createdAt])
+  @@index([email])
+}
+
 /// A message from the admin to one user. A broadcast writes one row per
 /// recipient, all sharing the same `batch` so the admin can see it as one send.
 model Notification {

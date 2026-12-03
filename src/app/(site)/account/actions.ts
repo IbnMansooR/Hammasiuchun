@@ -9,6 +9,7 @@ import { sendSms, normalizePhone, smsEnabled } from "@/lib/eskiz";
 import { clientIp, isLocked, hit, clear } from "@/lib/rateLimit";
 import { mailEnabled, sendMail } from "@/lib/mailer";
 import { signResetToken, verifyResetToken } from "@/lib/resetToken";
+import { consumeMagicLink } from "@/lib/magicLink";
 import { SITE_URL } from "@/lib/site";
 import { formatDate } from "@/lib/format";
 import { recordServerHit } from "@/lib/analytics";
@@ -66,6 +67,38 @@ export async function userLoginAction(fd: FormData) {
   const blocked = await startUserSession(userId);
   if (blocked) await go(blockedLoginUrl(blocked));
   await go("/account");
+}
+
+/** The page at /magic/<secret> posts here. The link is used up first (atomically), then the person is signed in,
+ * and the account is created if this is their first time. */
+export async function magicLoginAction(fd: FormData) {
+  // The secret is 256 bits, so guessing is hopeless; this only keeps hammering cheap.
+  const rk = `magic:${await clientIp()}`;
+  if (await isLocked(rk)) return go("/login?error=locked");
+  await hit(rk, 20, 15 * 60 * 1000);
+
+  const link = await consumeMagicLink(str(fd, "token"));
+  if (!link) return go("/login?error=magic");
+
+  const email = link.email.toLowerCase();
+  let user = await db.user.findUnique({ where: { email }, select: { id: true } });
+  let created = false;
+  if (!user) {
+    try {
+      user = await db.user.create({ data: { email, name: link.name }, select: { id: true } });
+      created = true;
+    } catch {
+      // Someone registered the same email a moment ago: sign in to that account instead.
+      user = await db.user.findUnique({ where: { email }, select: { id: true } });
+    }
+  }
+  if (!user) return go("/login?error=magic");
+
+  await db.magicLink.update({ where: { id: link.id }, data: { userId: user.id } }).catch(() => {});
+  if (created) await recordServerHit("signup", "magic", "/magic");
+  const blocked = await startUserSession(user.id);
+  if (blocked) return go(blockedLoginUrl(blocked));
+  return go("/account");
 }
 
 export async function userLogoutAction() {

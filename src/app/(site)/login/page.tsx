@@ -56,6 +56,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         )}
         {error === "telegram" && <div className="alert alert-error" role="alert">{t.errTelegram}</div>}
         {error === "google" && <div className="alert alert-error" role="alert">{t.errGoogle}</div>}
+        {error === "magic" && <div className="alert alert-error" role="alert">{t.errMagic}</div>}
         <AuthTabs emailForm={emailForm} googleEnabled={googleEnabled} smsEnabled={smsEnabled} telegramBot={await telegramLoginBot()} />
         {mailEnabled && (
           <p className="auth-foot" style={{ marginTop: 14 }}>
