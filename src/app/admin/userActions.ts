@@ -68,6 +68,17 @@ export async function liftRestrictionAction(fd: FormData) {
   redirect(`/admin/users/${id}?ok=lifted`);
 }
 
+/** Make a member a muxbir (reporter) or take the role away. Their articles stay; a muxbir who loses the role can no longer edit drafts. */
+export async function setUserRoleAction(fd: FormData) {
+  await requireAdmin();
+  const id = userId(fd);
+  if (!id) redirect("/admin/users");
+  const role = str(fd, "role") === "reporter" ? "reporter" : "user";
+  await db.user.update({ where: { id }, data: { role } });
+  revalidatePath("/admin/users");
+  redirect(`/admin/users/${id}?ok=${role === "reporter" ? "reporter" : "unreporter"}`);
+}
+
 export async function deleteUserAction(fd: FormData) {
   await requireAdmin();
   const id = userId(fd);

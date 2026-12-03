@@ -56,7 +56,7 @@ export default async function UsersPage({
       skip: (page - 1) * PER_PAGE,
       take: PER_PAGE,
       select: {
-        id: true, name: true, email: true, phone: true, googleId: true, passwordHash: true,
+        id: true, name: true, email: true, phone: true, googleId: true, passwordHash: true, role: true,
         createdAt: true, lastLoginAt: true, blockedAt: true, blockedUntil: true,
       },
     }),
@@ -122,7 +122,7 @@ export default async function UsersPage({
                     <Link href={`/admin/users/${u.id}`} className="adm-user">
                       <span className="adm-avatar" aria-hidden="true">{name.replace(/^\+/, "").charAt(0).toUpperCase()}</span>
                       <span>
-                        <strong>{name}</strong>
+                        <strong>{name}</strong>{u.role === "reporter" && <> <span className="tag">Muxbir</span></>}
                         <span className="adm-meta">{[u.name ? u.email : null, u.phone && (u.name || u.email) ? `+${u.phone}` : null].filter(Boolean).join(" · ") || `ID ${u.id}`}</span>
                       </span>
                     </Link>

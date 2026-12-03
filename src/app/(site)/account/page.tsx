@@ -42,6 +42,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <span className="label"><IconBell style={{ width: 16, height: 16, display: "inline", verticalAlign: "-3px" }} /> {t.inbox}</span>
           <b>{unread ? t.unreadN(unread) : t.allMessages}</b>
         </Link>
+        {user.role === "reporter" && (
+          <Link className="contact-card" href="/muxbir">
+            <span className="label">Muxbir</span>
+            <b>Maqolalarim <IconArrow style={{ width: 26, height: 26, display: "inline", verticalAlign: "-4px" }} /></b>
+          </Link>
+        )}
         <Link className="contact-card" href="/account/ishlarim">
           <span className="label"><IconImage style={{ width: 16, height: 16, display: "inline", verticalAlign: "-3px" }} /> {t.designers}</span>
           <b>{t.myWorks}</b>

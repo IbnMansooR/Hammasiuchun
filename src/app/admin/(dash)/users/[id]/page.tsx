@@ -5,7 +5,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { activeRestriction } from "@/lib/userAuth";
 import { statusOf, signInMethods, displayName } from "@/lib/userStatus";
 import {
-  restrictUserAction, liftRestrictionAction, deleteUserAction, sendNotificationAction, deleteNotificationBatchAction,
+  restrictUserAction, liftRestrictionAction, deleteUserAction, sendNotificationAction, deleteNotificationBatchAction, setUserRoleAction,
 } from "@/app/admin/userActions";
 import Notice from "@/components/admin/Notice";
 import ConfirmButton from "@/components/ConfirmButton";
@@ -18,6 +18,8 @@ const OK: Record<string, string> = {
   blocked: "Foydalanuvchi bloklandi. U endi hisobiga kira olmaydi.",
   suspended: "Foydalanuvchi vaqtincha cheklandi.",
   lifted: "Cheklov olib tashlandi.",
+  reporter: "Foydalanuvchi muxbir boʻldi: u /muxbir sahifasida maqola yoza oladi.",
+  unreporter: "Muxbir roli olib tashlandi.",
 };
 const ERR: Record<string, string> = {
   until: "Cheklov muddati notoʻgʻri — kelajakdagi sana tanlang.",
@@ -83,12 +85,23 @@ export default async function UserPage({
           <dl className="adm-dl">
             <div><dt>Ism</dt><dd>{user.name || <span className="muted">—</span>}</dd></div>
             <div><dt>Email</dt><dd>{user.email || <span className="muted">—</span>}</dd></div>
+            <div><dt>Rol</dt><dd>{user.role === "reporter" ? <span className="tag">Muxbir</span> : <span className="muted">Oddiy foydalanuvchi</span>}</dd></div>
             <div><dt>Telefon</dt><dd>{user.phone ? `+${user.phone}` : <span className="muted">—</span>}</dd></div>
             <div><dt>Kirish usuli</dt><dd><div className="adm-tags">{signInMethods(user).map((m) => <span key={m} className="tag">{m}</span>)}</div></dd></div>
             <div><dt>Oxirgi kirish</dt><dd>{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : <span className="muted">Maʼlumot yoʻq</span>}</dd></div>
             <div><dt>Buyurtmalar</dt><dd>{user._count.orders}</dd></div>
             <div><dt>Bildirishnomalar</dt><dd>{user._count.notifications}{unread ? ` (${unread} ta oʻqilmagan)` : ""}</dd></div>
           </dl>
+        </section>
+
+        <section className="adm-card adm-pad">
+          <h2 className="adm-h2">Muxbir roli</h2>
+          <p className="adm-text">Muxbir maqola yozadi va ko‘rib chiqishga yuboradi; chop etishni faqat siz qilasiz. Admin panelga kira olmaydi.</p>
+          <form action={setUserRoleAction}>
+            <input type="hidden" name="id" value={user.id} />
+            <input type="hidden" name="role" value={user.role === "reporter" ? "user" : "reporter"} />
+            <SubmitButton className="btn btn-sm" pendingLabel="Saqlanmoqda…">{user.role === "reporter" ? "Muxbirlikdan olish" : "Muxbir qilish"}</SubmitButton>
+          </form>
         </section>
 
         <section className="adm-card adm-pad">

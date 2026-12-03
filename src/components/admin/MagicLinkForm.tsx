@@ -12,7 +12,7 @@ export default function MagicLinkForm({ days }: { days: readonly number[] }) {
       {state?.error && <Notice tone="error">{state.error}</Notice>}
       {state?.ok && state.url && (
         <Notice>
-          <strong>{state.email}</strong> uchun havola tayyor ({state.days} kun amal qiladi, bir marta ishlaydi). Uni hozir nusxalang: keyin koʻrsatilmaydi.
+          <strong>{state.email}</strong> uchun {state.role === "reporter" ? "muxbir " : ""}havolasi tayyor ({state.days} kun amal qiladi, bir marta ishlaydi). Uni hozir nusxalang: keyin koʻrsatilmaydi.
           <div style={{ marginTop: 8 }}><CopyField value={state.url} label="Kirish havolasi" /></div>
         </Notice>
       )}
@@ -24,6 +24,13 @@ export default function MagicLinkForm({ days }: { days: readonly number[] }) {
         <div className="field">
           <label htmlFor="m-name">Ism (ixtiyoriy)</label>
           <input id="m-name" type="text" name="name" maxLength={80} autoComplete="off" />
+        </div>
+        <div className="field">
+          <label htmlFor="m-role">Rol</label>
+          <select id="m-role" name="role" defaultValue="user">
+            <option value="user">Oddiy foydalanuvchi</option>
+            <option value="reporter">Muxbir (maqola yozadi, admin tasdiqlaydi)</option>
+          </select>
         </div>
         <div className="field">
           <label htmlFor="m-days">Havola necha kun amal qiladi</label>

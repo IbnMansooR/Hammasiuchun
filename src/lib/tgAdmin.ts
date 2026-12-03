@@ -37,6 +37,30 @@ function reasonsKeyboard(id: number): Keyboard {
   ];
 }
 
+/** Sent when a muxbir sends an article for review: a link to the admin editor, where it is read and published. Never throws. */
+export async function notifyAdminsReporterArticle(articleId: number): Promise<void> {
+  try {
+    const state = await getTgState();
+    if (state.admins.length === 0) return;
+    const a = await db.article.findUnique({ where: { id: articleId } });
+    if (!a) return;
+    const html = [
+      "✍️ <b>Muxbirdan yangi maqola ko‘rib chiqish kutmoqda</b>",
+      "",
+      `<b>${esc(a.title)}</b>`,
+      a.excerpt ? esc(a.excerpt.slice(0, 300)) : null,
+      `Muxbir: ${esc(a.author)} · ${esc(a.type)}`,
+    ].filter((l) => l !== null).join("\n").slice(0, 1000);
+    const keyboard: Keyboard = [[{ text: "Ko‘rib chiqish", url: adminUrl(`/admin/articles/${a.id}`) }]];
+    for (const adm of state.admins) {
+      await sendMessage(adm.chatId, html, keyboard);
+      await pause(40);
+    }
+  } catch {
+    /* the admin sees the article in the list anyway */
+  }
+}
+
 /** Sent right after a member submits a work. Never throws. */
 export async function notifyAdminsNewWork(workId: number): Promise<void> {
   try {

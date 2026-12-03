@@ -18,6 +18,7 @@ import { sniffImageFamily, EXT_FAMILY } from "@/lib/imagesniff";
 import { LICENSE_CLASSES } from "@/lib/license";
 import { CATALOG_TAG } from "@/lib/stats";
 import { esc } from "@/lib/telegram";
+import { notifyUser } from "@/lib/notify";
 import {
   CODE_TTL_S, MAX_CODE_TRIES, TWOFA_COOKIE, alertAdmins, codeHash, newCode, sameHash, sendCode, signPending,
   twoFactorChats, verifyPending, weakPasswordReason, whereLine,
@@ -223,6 +224,10 @@ export async function saveArticleAction(fd: FormData) {
     const changed = existing.title !== data.title || existing.excerpt !== data.excerpt || existing.body !== data.body;
     await db.article.update({ where: { id }, data: changed ? { ...data, titleRu: null, excerptRu: null, bodyRu: null } : data });
     if (published && (changed || !existing.bodyRu)) translateSoon(id);
+    // A muxbir's article goes live for the first time: tell them.
+    if (published && !existing.isPublished && existing.authorUserId) {
+      await notifyUser(existing.authorUserId, { title: "Maqolangiz chop etildi", body: title, link: `/blog/${slug}` }).catch(() => {});
+    }
   } else {
     if (await db.article.findUnique({ where: { slug } })) slug = `${slug}-${Date.now().toString(36)}`;
     const made = await db.article.create({ data: { ...data, slug } });

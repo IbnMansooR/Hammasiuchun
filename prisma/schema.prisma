@@ -29,22 +29,22 @@ model Family {
   styleCount   Int     @default(0)
 
   // editorial / commerce (admin-editable)
-  tagline     String?
-  description String? // long editorial "CTA" text
-  history     String?
-  usage       String?
+  tagline       String?
+  description   String? // long editorial "CTA" text
+  history       String?
+  usage         String?
   taglineRu     String? // Russian tagline/description (AI draft accepted by the admin)
   descriptionRu String?
   aiDraft       String? // JSON {tagline,description,taglineRu,descriptionRu} awaiting review
   pairs         String? // JSON [{slug,why}] suggested companions
-  priceCents  Int     @default(100)
-  isFree      Boolean @default(false)
-  tier        String  @default("demo") // free | demo | paid
-  isPublished Boolean @default(true)
-  isFeatured  Boolean @default(false)
-  isNew       Boolean @default(false)
-  popularity  Int     @default(0)
-  downloads   Int     @default(0) // ZIP + single-cut downloads, counted by the download routes
+  priceCents    Int     @default(100)
+  isFree        Boolean @default(false)
+  tier          String  @default("demo") // free | demo | paid
+  isPublished   Boolean @default(true)
+  isFeatured    Boolean @default(false)
+  isNew         Boolean @default(false)
+  popularity    Int     @default(0)
+  downloads     Int     @default(0) // ZIP + single-cut downloads, counted by the download routes
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -76,30 +76,34 @@ model Style {
 }
 
 model Article {
-  id          Int       @id @default(autoincrement())
-  slug        String    @unique
-  type        String    @default("blog") // blog | news | article
-  title       String
-  excerpt     String?
-  body        String    @default("")
+  id           Int       @id @default(autoincrement())
+  slug         String    @unique
+  type         String    @default("blog") // blog | news | article
+  title        String
+  excerpt      String?
+  body         String    @default("")
   // Russian version (lib/translate: Claude translates when the article goes live); null until then.
-  titleRu     String?
-  excerptRu   String?
-  bodyRu      String?
-  coverImage  String?
-  author      String    @default("Feekr")
-  tags        String    @default("")
+  titleRu      String?
+  excerptRu    String?
+  bodyRu       String?
+  coverImage   String?
+  author       String    @default("Feekr")
+  tags         String    @default("")
   // News from another site (lib/contentScout): its name and the original article. Only a short
   // excerpt is kept here; the page sends the reader on to the source.
-  sourceName  String?
-  sourceUrl   String?
-  isPublished Boolean   @default(false)
-  publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  sourceName   String?
+  sourceUrl    String?
+  // Written by a muxbir (User.role = "reporter"): who, and when they sent it for review (null = still a draft).
+  authorUserId Int?
+  submittedAt  DateTime?
+  isPublished  Boolean   @default(false)
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   @@index([type])
   @@index([isPublished, publishedAt])
+  @@index([authorUserId])
 }
 
 model Media {
@@ -197,6 +201,9 @@ model User {
   blockReason      String?
   // In-site bell messages about new fonts (broadcasts). Personal messages from the admin are always delivered.
   notifyNews       Boolean        @default(true)
+  // "user" (everyone) or "reporter" (muxbir: writes articles that an admin approves). Not an admin: the admin
+  // panel has its own sign-in and cookie.
+  role             String         @default("user")
   telegramId       String?        @unique
   telegramUsername String?
   // Copies of personal messages and news in Telegram. Off until the person turns it on (or presses Start in the bot).
@@ -220,6 +227,8 @@ model MagicLink {
   tokenHash String    @unique
   email     String
   name      String?
+  /// Role the link gives: "user", or "reporter" (the person becomes a muxbir when they use it).
+  role      String    @default("user")
   createdAt DateTime  @default(now())
   expiresAt DateTime
   usedAt    DateTime?
@@ -354,20 +363,20 @@ model Wish {
 
 // A labelled ("Reklama") banner. Views and clicks are counted in Hit (ad_view / ad_click, meta = id).
 model Ad {
-  id         Int       @id @default(autoincrement())
-  title      String // internal name and the image's alt text
-  advertiser String?
-  image      String // uploaded banner, ~4:1 (e.g. 1200×300)
-  href       String // https landing page
-  placement  String // home | dizaynerlar
-  startsAt   DateTime?
-  endsAt     DateTime?
-  isActive   Boolean   @default(true)
-  sortOrder  Int       @default(0)
+  id          Int       @id @default(autoincrement())
+  title       String // internal name and the image's alt text
+  advertiser  String?
+  image       String // uploaded banner, ~4:1 (e.g. 1200×300)
+  href        String // https landing page
+  placement   String // home | dizaynerlar
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isActive    Boolean   @default(true)
+  sortOrder   Int       @default(0)
   // Secret part of the advertiser's report link (/reklama/hisobot/<token>).
-  reportToken String?  @unique
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  reportToken String?   @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([placement, isActive])
 }
@@ -433,25 +442,25 @@ model TgPost {
 // A designer or type designer with a public profile (Dizaynerlar → Dizaynerlar). The facts come
 // from Wikidata (CC0); the portrait from Wikimedia Commons, stored with its author and licence.
 model Designer {
-  id           Int       @id @default(autoincrement())
-  slug         String    @unique
-  name         String
-  wikidataId   String    @unique
-  summary      String    @default("") // Uzbek text built from the facts; the admin may edit it
-  born         Int?
-  died         Int?
-  country      String?
-  roles        String    @default("") // comma-separated, Uzbek
-  knownFor     String    @default("[]") // JSON: [{ label }]
-  wikiUrl      String? // the best Wikipedia page (uz, then ru, then en)
-  website      String?
-  image        String? // the portrait, saved on our storage
-  imageCredit  String? // "Author, CC BY-SA 4.0"
-  imageSource  String? // the Commons file page
-  isPublished  Boolean   @default(true)
-  publishedAt  DateTime? @default(now())
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  name        String
+  wikidataId  String    @unique
+  summary     String    @default("") // Uzbek text built from the facts; the admin may edit it
+  born        Int?
+  died        Int?
+  country     String?
+  roles       String    @default("") // comma-separated, Uzbek
+  knownFor    String    @default("[]") // JSON: [{ label }]
+  wikiUrl     String? // the best Wikipedia page (uz, then ru, then en)
+  website     String?
+  image       String? // the portrait, saved on our storage
+  imageCredit String? // "Author, CC BY-SA 4.0"
+  imageSource String? // the Commons file page
+  isPublished Boolean   @default(true)
+  publishedAt DateTime? @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([isPublished, publishedAt])
 }

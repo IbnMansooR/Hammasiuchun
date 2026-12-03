@@ -39,7 +39,7 @@ export default async function MagicLinksAdmin() {
               const expired = !used && l.expiresAt <= now;
               return (
                 <tr key={l.id}>
-                  <td><strong>{l.email}</strong>{l.name && <span className="adm-meta">{l.name}</span>}</td>
+                  <td><strong>{l.email}</strong>{l.role === "reporter" && <> <span className="tag">Muxbir</span></>}{l.name && <span className="adm-meta">{l.name}</span>}</td>
                   <td className="nowrap hide-sm">{formatDateTime(l.createdAt)}</td>
                   <td>
                     {used ? <><span className="tag">Ishlatilgan</span><span className="adm-meta">{formatDateTime(l.usedAt!)}</span></>
